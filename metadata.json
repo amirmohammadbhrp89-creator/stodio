@@ -1,0 +1,6 @@
+{
+  "name": "STORY PIXEL AI",
+  "description": "استودیوی هوشمند تولید فیلم، سریال و انیمیشن — From Imagination to Animation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,485 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated studio user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "preferredLanguage": { "type": "string", "enum": ["fa", "en"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "StudioSettings": {
+      "title": "StudioSettings",
+      "description": "User-scoped non-secret studio and provider preferences",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "defaultTextModel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "defaultVisualStyle": {
+          "type": "string",
+          "enum": ["cinematic", "2d_animation", "3d_animation", "anime", "illustration", "realistic"]
+        },
+        "defaultProjectLanguage": { "type": "string", "enum": ["fa", "en"] },
+        "preferredStorageProvider": { "type": "string", "enum": ["external_url", "google_drive", "local_workspace"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "defaultTextModel", "defaultVisualStyle", "defaultProjectLanguage", "preferredStorageProvider", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Film, series, or animation production project",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "genre": {
+          "type": "string",
+          "enum": ["fantasy", "adventure", "comedy", "drama", "mystery", "scifi", "educational", "family", "historical"]
+        },
+        "visualStyle": {
+          "type": "string",
+          "enum": ["cinematic", "2d_animation", "3d_animation", "anime", "illustration", "realistic"]
+        },
+        "language": { "type": "string", "enum": ["fa", "en"] },
+        "projectType": {
+          "type": "string",
+          "enum": ["animated_film", "animated_series", "short_film", "cinematic_story", "educational_animation", "social_media_video"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["planning", "scriptwriting", "storyboarding", "asset_generation", "animation", "audio_production", "editing", "completed"]
+        },
+        "archived": { "type": "boolean" },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "episodeCount": { "type": "integer" },
+        "characterCount": { "type": "integer" },
+        "sceneCount": { "type": "integer" },
+        "assetCount": { "type": "integer" },
+        "legacySqliteId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "description",
+        "genre",
+        "visualStyle",
+        "language",
+        "projectType",
+        "status",
+        "archived",
+        "episodeCount",
+        "characterCount",
+        "sceneCount",
+        "assetCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Episode": {
+      "title": "Episode",
+      "description": "Season and episode unit inside a project",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seasonNumber": { "type": "integer" },
+        "episodeNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "synopsis": { "type": "string", "maxLength": 4000 },
+        "status": {
+          "type": "string",
+          "enum": ["planning", "scriptwriting", "storyboarding", "asset_generation", "animation", "audio_production", "editing", "completed"]
+        },
+        "durationSeconds": { "type": "integer" },
+        "legacySqliteId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "projectId", "seasonNumber", "episodeNumber", "title", "synopsis", "status", "durationSeconds", "createdAt", "updatedAt"]
+    },
+    "Character": {
+      "title": "Character",
+      "description": "Reusable character profile with visual consistency descriptors",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ageRange": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "personality": { "type": "string", "maxLength": 1500 },
+        "appearanceDescription": { "type": "string", "maxLength": 2500 },
+        "clothing": { "type": "string", "maxLength": 1500 },
+        "voiceDescription": { "type": "string", "maxLength": 1000 },
+        "voicePreset": { "type": "string", "maxLength": 80 },
+        "consistencyAnchorPrompt": { "type": "string", "maxLength": 2500 },
+        "referenceImageUrls": { "type": "array" },
+        "legacySqliteId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "projectId", "name", "role", "description", "personality", "appearanceDescription", "clothing", "voiceDescription", "consistencyAnchorPrompt", "referenceImageUrls", "createdAt", "updatedAt"]
+    },
+    "Scene": {
+      "title": "Scene",
+      "description": "Visual scene and storyboard unit",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "episodeId": { "type": "string", "maxLength": 128 },
+        "sceneNumber": { "type": "integer" },
+        "orderIndex": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "location": { "type": "string", "maxLength": 200 },
+        "timeOfDay": { "type": "string", "maxLength": 80 },
+        "characterIds": { "type": "array" },
+        "cameraAngle": { "type": "string", "maxLength": 120 },
+        "cameraMovement": { "type": "string", "maxLength": 120 },
+        "lighting": { "type": "string", "maxLength": 200 },
+        "atmosphere": { "type": "string", "maxLength": 300 },
+        "dialogue": { "type": "string", "maxLength": 6000 },
+        "narration": { "type": "string", "maxLength": 4000 },
+        "durationSeconds": { "type": "integer" },
+        "imagePrompt": { "type": "string", "maxLength": 3000 },
+        "videoPrompt": { "type": "string", "maxLength": 3000 },
+        "primaryImageUrl": { "type": "string", "maxLength": 1000 },
+        "primaryVideoUrl": { "type": "string", "maxLength": 1000 },
+        "primaryAudioUrl": { "type": "string", "maxLength": 1000 },
+        "continuityNotes": { "type": "string", "maxLength": 2000 },
+        "legacySqliteId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "projectId", "sceneNumber", "orderIndex", "title", "description", "location", "timeOfDay", "characterIds", "durationSeconds", "createdAt", "updatedAt"]
+    },
+    "Script": {
+      "title": "Script",
+      "description": "Story concept, synopsis, full story, and screenplay document",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "episodeId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "idea": { "type": "string", "maxLength": 3000 },
+        "concepts": { "type": "string", "maxLength": 12000 },
+        "synopsis": { "type": "string", "maxLength": 12000 },
+        "fullStory": { "type": "string", "maxLength": 40000 },
+        "screenplay": { "type": "string", "maxLength": 60000 },
+        "tone": { "type": "string", "maxLength": 80 },
+        "targetAudience": { "type": "string", "maxLength": 100 },
+        "targetDurationMinutes": { "type": "integer" },
+        "targetSceneCount": { "type": "integer" },
+        "version": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "projectId", "title", "version", "createdAt", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Media asset metadata referencing external or storage-adapter files (no binary blobs)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sceneId": { "type": "string", "maxLength": 128 },
+        "characterId": { "type": "string", "maxLength": 128 },
+        "assetType": { "type": "string", "enum": ["image", "video", "audio", "storyboard", "script", "export"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "provider": { "type": "string", "maxLength": 80 },
+        "model": { "type": "string", "maxLength": 80 },
+        "storageAdapter": { "type": "string", "enum": ["external_url", "google_drive", "local_workspace"] },
+        "url": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "mimeType": { "type": "string", "maxLength": 100 },
+        "prompt": { "type": "string", "maxLength": 3000 },
+        "sizeBytes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "projectId", "assetType", "title", "provider", "storageAdapter", "url", "createdAt"]
+    },
+    "GenerationJob": {
+      "title": "GenerationJob",
+      "description": "Audit log of AI generation requests and honest outcomes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "modality": { "type": "string", "enum": ["text", "image", "video", "audio", "export"] },
+        "provider": { "type": "string", "maxLength": 80 },
+        "model": { "type": "string", "maxLength": 100 },
+        "promptSummary": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["queued", "running", "completed", "failed", "unconfigured"] },
+        "errorMessage": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "projectId", "modality", "provider", "model", "status", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable project production activity entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actionType": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "projectId", "actionType", "summary", "createdAt"]
+    },
+    "TimelineClip": {
+      "title": "TimelineClip",
+      "description": "Ordered timeline clip for Phase 5 assembly and audio-video sync",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sceneId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "track": { "type": "string", "enum": ["video", "dialogue", "music", "sfx"] },
+        "orderIndex": { "type": "integer" },
+        "startSeconds": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "transition": { "type": "string", "enum": ["cut", "fade", "dissolve", "wipe"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "projectId", "sceneId", "track", "orderIndex", "startSeconds", "durationSeconds", "transition", "createdAt", "updatedAt"]
+    },
+    "PromptRecord": {
+      "title": "PromptRecord",
+      "description": "Engineered prompt with generation method, configuration snapshot, and version history",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "episodeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "contentType": {
+          "type": "string",
+          "enum": ["image", "video", "audio", "music", "story_script", "screenplay", "animation", "character_design", "environment_design", "advertisement", "social_media", "coding", "research", "general"]
+        },
+        "targetAi": {
+          "type": "string",
+          "enum": ["claude", "gemini", "chatgpt", "google_flow", "nano_banana", "other", "custom"]
+        },
+        "generationMethod": {
+          "type": "string",
+          "enum": ["code_based", "ai_model", "hybrid", "automatic"]
+        },
+        "customTargetAi": { "type": "string", "maxLength": 100 },
+        "inputConfiguration": { "type": "object" },
+        "generatedPrompt": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "scenePrompts": { "type": "array" },
+        "language": { "type": "string", "enum": ["fa", "en", "bilingual"] },
+        "version": { "type": "integer" },
+        "versionHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "contentType", "targetAi", "inputConfiguration", "generatedPrompt", "language", "version", "createdAt", "updatedAt"]
+    },
+    "PromptPreset": {
+      "title": "PromptPreset",
+      "description": "User-saved reusable prompt engineering preset configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 500 },
+        "contentType": {
+          "type": "string",
+          "enum": ["image", "video", "audio", "music", "story_script", "screenplay", "animation", "character_design", "environment_design", "advertisement", "social_media", "coding", "research", "general"]
+        },
+        "targetAi": {
+          "type": "string",
+          "enum": ["claude", "gemini", "chatgpt", "google_flow", "nano_banana", "other", "custom"]
+        },
+        "generationMethod": {
+          "type": "string",
+          "enum": ["code_based", "ai_model", "hybrid", "automatic"]
+        },
+        "inputConfiguration": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "description", "contentType", "targetAi", "inputConfiguration", "createdAt", "updatedAt"]
+    },
+    "StoryArchitectProject": {
+      "title": "StoryArchitectProject",
+      "description": "Multi-phase cinematic story development project with configuration, approved idea, idea versions, episode plan history, and World Bible",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "linkedProjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "currentPhase": { "type": "string", "enum": ["config", "idea", "episodes", "screenplay", "bible", "prompts", "guide"] },
+        "phaseStatuses": { "type": "object" },
+        "config": { "type": "object" },
+        "currentIdea": { "type": "object" },
+        "ideaVersions": { "type": "array" },
+        "episodePlanVersion": { "type": "integer" },
+        "episodePlanStatus": { "type": "string", "enum": ["DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED", "REVISED"] },
+        "episodePlanHistory": { "type": "array" },
+        "worldBible": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "currentPhase", "phaseStatuses", "config", "ideaVersions", "episodePlanVersion", "episodePlanStatus", "episodePlanHistory", "worldBible", "createdAt", "updatedAt"]
+    },
+    "ArchitectEpisode": {
+      "title": "ArchitectEpisode",
+      "description": "Independent episode plan, full scene-based screenplay, and revision history for a Story Architect project",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "architectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "episodeNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "mainEvent": { "type": "string", "maxLength": 2000 },
+        "dramaticGoal": { "type": "string", "maxLength": 2000 },
+        "storyProgression": { "type": "string", "maxLength": 2000 },
+        "characterProgression": { "type": "string", "maxLength": 2000 },
+        "prevConnection": { "type": "string", "maxLength": 2000 },
+        "nextConnection": { "type": "string", "maxLength": 2000 },
+        "climax": { "type": "string", "maxLength": 2000 },
+        "endingStyle": { "type": "string", "enum": ["cliffhanger", "standard"] },
+        "durationMinutes": { "type": "integer" },
+        "scriptStatus": { "type": "string", "enum": ["DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED", "REVISED"] },
+        "scriptVersion": { "type": "integer" },
+        "scriptSummary": { "type": "string", "maxLength": 4000 },
+        "charactersPresent": { "type": "array" },
+        "scenes": { "type": "array" },
+        "episodeEnding": { "type": "string", "maxLength": 3000 },
+        "scriptVersions": { "type": "array" },
+        "promptStatus": { "type": "string", "enum": ["DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED", "REVISED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "architectId", "episodeNumber", "title", "summary", "mainEvent", "dramaticGoal", "storyProgression", "characterProgression", "prevConnection", "nextConnection", "climax", "endingStyle", "durationMinutes", "scriptStatus", "scriptVersion", "promptStatus", "createdAt", "updatedAt"]
+    },
+    "ArchitectPromptPackage": {
+      "title": "ArchitectPromptPackage",
+      "description": "Independent executable prompt package and usage guide for a single approved episode",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "architectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "episodeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "episodeNumber": { "type": "integer" },
+        "episodeTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "version": { "type": "integer" },
+        "status": { "type": "string", "enum": ["DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED", "REVISED"] },
+        "includeCodeBased": { "type": "boolean" },
+        "masterPrompt": { "type": "object" },
+        "characterPrompts": { "type": "array" },
+        "scenePrompts": { "type": "array" },
+        "imagePrompts": { "type": "array" },
+        "videoPrompts": { "type": "array" },
+        "audioPrompts": { "type": "array" },
+        "codeBasedPrompts": { "type": "array" },
+        "executionOrder": { "type": "array" },
+        "versionHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "architectId", "episodeId", "episodeNumber", "episodeTitle", "version", "status", "includeCodeBased", "masterPrompt", "characterPrompts", "scenePrompts", "imagePrompts", "videoPrompts", "audioPrompts", "codeBasedPrompts", "executionOrder", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile document"
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StudioSettings" },
+      "description": "User studio preferences"
+    },
+    "/users/{userId}/prompts/{promptId}": {
+      "schema": { "$ref": "#/entities/PromptRecord" },
+      "description": "User-owned engineered prompt records and version history"
+    },
+    "/users/{userId}/promptPresets/{presetId}": {
+      "schema": { "$ref": "#/entities/PromptPreset" },
+      "description": "User-owned custom prompt engineering presets"
+    },
+    "/users/{userId}/storyArchitect/{architectId}": {
+      "schema": { "$ref": "#/entities/StoryArchitectProject" },
+      "description": "User-owned AI Story Architect workflow project, ideas, and World Bible"
+    },
+    "/users/{userId}/storyArchitect/{architectId}/episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/ArchitectEpisode" },
+      "description": "Independent episode plans and scene-based screenplays under a Story Architect project"
+    },
+    "/users/{userId}/storyArchitect/{architectId}/promptPackages/{packageId}": {
+      "schema": { "$ref": "#/entities/ArchitectPromptPackage" },
+      "description": "Executable prompt packages and usage guides per approved episode"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Top-level production project owned by a user"
+    },
+    "/projects/{projectId}/episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/Episode" },
+      "description": "Episodes belonging to a project"
+    },
+    "/projects/{projectId}/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/Character" },
+      "description": "Characters belonging to a project"
+    },
+    "/projects/{projectId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/Scene" },
+      "description": "Scenes belonging to a project"
+    },
+    "/projects/{projectId}/scripts/{scriptId}": {
+      "schema": { "$ref": "#/entities/Script" },
+      "description": "Stories and scripts belonging to a project"
+    },
+    "/projects/{projectId}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Media asset metadata belonging to a project"
+    },
+    "/projects/{projectId}/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/GenerationJob" },
+      "description": "AI generation job history belonging to a project"
+    },
+    "/projects/{projectId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Project production activity log"
+    },
+    "/projects/{projectId}/timeline/{clipId}": {
+      "schema": { "$ref": "#/entities/TimelineClip" },
+      "description": "Timeline assembly clips belonging to a project"
+    }
+  }
+}
